@@ -14,10 +14,17 @@ import { CopyButton } from "./Copy";
 
 type PublicGift = Omit<GiftView, "sender" | "claimer" | "linkSigner">;
 
+/** `/gift/sample`: an invented gift so the claim screen can be seen before any real gift exists. Not on chain. */
+const SAMPLE_GIFT: PublicGift = {
+  id: "sample", token: "0x55d398326f99059fF775485246999027B3197955", tokenSymbol: "USDT", decimals: 18, amount: "5000000000000000000", amountHuman: 5,
+  createdAt: 1_796_300_000_000, expiresAt: 1_798_892_000_000, kind: "handle", status: "open", fromHandle: "matt1263", toHandle: "alice", claimerHandle: "", message: "Dinner is on me.",
+};
+
 function useGift(id: string) {
-  const [g, setG] = useState<PublicGift | null>(null);
+  const [g, setG] = useState<PublicGift | null>(id === "sample" ? SAMPLE_GIFT : null);
   const [err, setErr] = useState("");
   useEffect(() => {
+    if (id === "sample") return;
     fetch(`/api/gift/${id}`).then(async (r) => {
       const j = await r.json();
       if (!r.ok) setErr(j.error);
@@ -51,6 +58,7 @@ export function GiftClaim({ id }: { id: string }) {
   const tx: PreparedTx = { id: `claim-${g.id}`, kind: "claim", label: `Claim ${qty(g.amountHuman)} ${g.tokenSymbol}`, to: GIFTS_ADDRESS, data: encodeFunctionData({ abi: giftsAbi, functionName: "claim", args: [BigInt(g.id)] }), value: "0" };
   return (
     <div className="stack">
+      {g.id === "sample" && <div className="note">Sample gift for illustration. It is not on chain and holds no funds. Real gifts get a number and a link like <code>/gift/12</code>.</div>}
       <GiftHero g={g} />
       {g.status === "open" && g.kind === "handle" && (
         <div className="card stack">
