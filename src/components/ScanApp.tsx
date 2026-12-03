@@ -6,7 +6,8 @@ import type { ScanResult, DustPlan } from "@/lib/scan/types";
 import { DEMO_ADDRESS } from "@/lib/config";
 import { KNOWN_SPENDERS } from "@/lib/addresses";
 import { short, usd, qty, pct, watTime } from "@/lib/format";
-import { authBody, useSession } from "./Session";
+import { authBody, SampleSession, useSession } from "./Session";
+import { buildSampleScan } from "@/lib/sample";
 import { ConnectGate } from "./ConnectGate";
 import { TxRunner } from "./TxRunner";
 import { CountUp } from "./CountUp";
@@ -23,12 +24,13 @@ export function ScanApp() {
   useEffect(() => {
     if (ready && !session && params.get("demo")) setSession({ mode: "preview", address: DEMO_ADDRESS });
   }, [ready, session, params, setSession]);
+  if (params.get("sample")) return <SampleSession address={DEMO_ADDRESS}><Dashboard key="sample" sample /></SampleSession>;
   if (!ready) return null;
   if (!session) return <main className="wrap dash"><ConnectGate /></main>;
   return <Dashboard key={session.address} />;
 }
 
-function Dashboard() {
+function Dashboard({ sample = false }: { sample?: boolean }) {
   const { session, setSession } = useSession();
   const { disconnect } = useDisconnect();
   const [scan, setScan] = useState<ScanResult | null>(null);
@@ -43,6 +45,11 @@ function Dashboard() {
       setLoading(true);
       setErr("");
       try {
+        if (sample) {
+          const j = await buildSampleScan();
+          setScan(j);
+          return j;
+        }
         const r = await fetch("/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...authBody(session), ...opts }) });
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || "Scan failed");
@@ -55,7 +62,7 @@ function Dashboard() {
         setLoading(false);
       }
     },
-    [session],
+    [session, sample],
   );
   useEffect(() => {
     load();
@@ -93,7 +100,7 @@ function Dashboard() {
       <div className="spread" style={{ alignItems: "flex-start" }}>
         <div>
           <div className="eyebrow">
-            {session!.mode === "preview" ? "Read-only demo · builder's own wallet" : session!.mode === "agent" ? "Agent mode · Agentic Wallet" : "Browser wallet"} · {short(scan.address)}
+            {sample ? "Sample data · not a real wallet" : session!.mode === "preview" ? "Read-only demo · builder's own wallet" : session!.mode === "agent" ? "Agent mode · Agentic Wallet" : "Browser wallet"}{sample ? "" : ` · ${short(scan.address)}`}
           </div>
           <h1 className="gm" style={{ marginTop: 10 }}>
             gm {scan.handle ? <span>{scan.handle}.ai</span> : <span style={{ color: "var(--gold)" }}>friend</span>}
@@ -101,9 +108,12 @@ function Dashboard() {
         </div>
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button className="btn ghost sm" disabled={loading} onClick={() => load({ fresh: true, approvalsText: pasteA, historyText: pasteH })}>{loading ? <span className="spin" /> : "Rescan"}</button>
-          <button className="btn ghost sm" onClick={signOut}>{session!.mode === "preview" ? "Use my wallet" : "Sign out"}</button>
+          {sample ? <a className="btn ghost sm" href="/scan">Use my wallet</a> : <button className="btn ghost sm" onClick={signOut}>{session!.mode === "preview" ? "Use my wallet" : "Sign out"}</button>}
         </div>
       </div>
+      {sample && (
+        <div className="note">This is sample data to show every screen. The balances are made up and nothing is read from a wallet. The transactions are real calldata Sofadive would prepare, and your Agentic Wallet previews each one before you confirm.</div>
+      )}
       {session!.mode === "preview" && (
         <div className="note">You&apos;re viewing a live, read-only scan of the builder&apos;s own wallet. Buttons that would send a transaction are off. Connect your own wallet to scan yours.</div>
       )}

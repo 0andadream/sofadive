@@ -39,3 +39,8 @@ export const useSession = () => useContext(C);
 export function authBody(s: Session | null) {
   return s ? { address: s.address, proof: s.proof } : {};
 }
+
+/** `/scan?sample=1`: a fixed agent-mode session that is never stored and never signs anything. */
+export function SampleSession({ address, children }: { address: Address; children: ReactNode }) {
+  return <C.Provider value={{ session: { mode: "agent", address }, setSession: () => {}, ready: true }}>{children}</C.Provider>;
+}
