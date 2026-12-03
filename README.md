@@ -14,6 +14,18 @@ Live site: [https://sofadive.up.railway.app](https://sofadive.up.railway.app)
 
 Built for the Binance Wallet × BNB Chain **Agent ID Hackathon** (submissions close 2026-12-09 08:00 UTC, 09:00 WAT). Track: Innovation. The Agent ID is the login, the gate on every action, the name on every gift, and the identity on every receipt.
 
+## Screens
+
+| Landing | Live demo scan with the agent | Trade Mirror |
+| --- | --- | --- |
+| ![Landing](docs/landing.png) | ![gm matt1263.ai with the agent chat](docs/scan-agent-chat.png) | ![Trade Mirror](docs/scan-mirror.png) |
+
+| Mobile | Share card | GiftBox deploy |
+| --- | --- | --- |
+| ![Mobile scan](docs/m-scan-found.png) | ![Mirror share card](docs/mirror-card.png) | ![Deploy page](docs/deploy.png) |
+
+Screenshots are of the live site on 2026-12-03, reading `matt1263.ai`'s wallet in read-only demo mode.
+
 ## Quickstart
 
 Node.js 22. [Foundry](https://getfoundry.sh) only if you want the contract tests.
