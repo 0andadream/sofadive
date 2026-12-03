@@ -13,7 +13,9 @@ export function AgentChat({ scan, setTab, rescan }: { scan: ScanResult; setTab: 
   const [input, setInput] = useState("");
   const [log, setLog] = useState<Msg[]>([{ who: "bot", text: `gm${scan.handle ? ` ${scan.handle}.ai` : ""}. Ask me to scan your wallet, check approvals, sweep dust, or send a gift. I prepare things; you confirm them in your wallet.` }]);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [log, open]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [log, open]);
 
   function summary(s: ScanResult) {
     const claim = s.found.filter((f) => f.status === "claimable");

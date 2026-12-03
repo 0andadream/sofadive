@@ -311,7 +311,7 @@ function DustSection({ scan, blocked, onDone }: { scan: ScanResult; blocked?: st
 function MirrorSection({ scan, paste, setPaste, reload, loading }: { scan: ScanResult; paste: string; setPaste: (s: string) => void; reload: (t: string) => void; loading: boolean }) {
   const { session } = useSession();
   const m = scan.mirror;
-  const share = useMemo(() => packMirror({ h: m.handle || "anon", a: m.archetype, t: m.tagline, x: m.traits.slice(0, 4), d: m.walletAgeDays, n: m.txCount }), [m]);
+  const share = useMemo(() => packMirror({ h: m.handle || "anon", a: m.archetype, t: m.tagline, x: m.traits.filter((t) => !/day-old wallet|months on-chain|transactions? sent/.test(t)).slice(0, 3), d: m.walletAgeDays, n: m.txCount }), [m]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const shareUrl = `${origin}/m/${share}`;
   const tweet = `I'm a ${m.archetype} on BNB Chain. ${m.tagline}\n\nDive into your own wallet's sofa:`;

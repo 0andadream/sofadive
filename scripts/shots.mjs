@@ -46,7 +46,7 @@ await mobile.waitForTimeout(800);
 await mobile.screenshot({ path: "shots/m-landing.png" });
 await demoScan(mobile, "m-");
 
-const href = await desktop.request.get(`${BASE}/api/mirror-card?h=matt1263&a=Fresh%20Cushion&t=A%20brand-new%20sofa.&x=41-day-old%20wallet|24%20transactions%20sent&d=41&n=24`);
+const href = await desktop.request.get(`${BASE}/api/mirror-card?h=matt1263&a=Fresh%20Cushion&t=A%20brand-new%20sofa.&x=No%20unlimited%20approvals%20left%20open&d=41&n=24`);
 writeFileSync("shots/mirror-card.png", await href.body());
 console.log("done");
 await browser.close();
