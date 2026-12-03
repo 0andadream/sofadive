@@ -42,7 +42,7 @@ function GiftHero({ g }: { g: PublicGift }) {
       <div className="arch" style={{ marginTop: 10 }}>{qty(g.amountHuman)} {g.tokenSymbol}</div>
       {g.message && <div style={{ fontSize: 18, maxWidth: 520, margin: "0 auto" }}>&ldquo;{g.message}&rdquo;</div>}
       <div className="faint" style={{ fontSize: 13, marginTop: 14 }}>
-        Gift #{g.id} · {g.kind === "handle" ? `for ${g.toHandle}.ai` : "claim link"} · {g.status === "open" ? `open until ${watTime(g.expiresAt)}, then the sender can take it back` : g.status}
+        {g.id === "sample" ? "Sample gift" : `Gift #${g.id}`} · {g.kind === "handle" ? `for ${g.toHandle}.ai` : "claim link"} · {g.status === "open" ? `open until ${watTime(g.expiresAt)}, then the sender can take it back` : g.status}
         {g.status === "claimed" && g.claimerHandle ? ` by ${g.claimerHandle}.ai` : ""}
       </div>
     </div>
@@ -55,7 +55,7 @@ export function GiftClaim({ id }: { id: string }) {
   if (!GIFTS_ADDRESS) return <div className="card">GiftBox isn&apos;t live yet. <Link href="/deploy">Contract details</Link></div>;
   if (err) return <div className="card">{err}</div>;
   if (!g) return <div className="scanning"><div className="radar" /></div>;
-  const tx: PreparedTx = { id: `claim-${g.id}`, kind: "claim", label: `Claim ${qty(g.amountHuman)} ${g.tokenSymbol}`, to: GIFTS_ADDRESS, data: encodeFunctionData({ abi: giftsAbi, functionName: "claim", args: [BigInt(g.id)] }), value: "0" };
+  const tx: PreparedTx = { id: `claim-${g.id}`, kind: "claim", label: `Claim ${qty(g.amountHuman)} ${g.tokenSymbol}`, to: GIFTS_ADDRESS, data: encodeFunctionData({ abi: giftsAbi, functionName: "claim", args: [BigInt(g.id === "sample" ? 0 : g.id)] }), value: "0" };
   return (
     <div className="stack">
       {g.id === "sample" && <div className="note">Sample gift for illustration. It is not on chain and holds no funds. Real gifts get a number and a link like <code>/gift/12</code>.</div>}
