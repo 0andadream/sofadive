@@ -8,7 +8,7 @@ export function Header() {
       </Link>
       <nav className="nav">
         <Link href="/scan">Scan</Link>
-        <Link href="/scan#gifts" className="hide-sm">GiftBox</Link>
+        <Link href="/gift" className="hide-sm">GiftBox</Link>
         <Link href="/scan" className="btn sm">Dive in</Link>
       </nav>
     </header>

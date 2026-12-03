@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GiftFriendPrompt } from "@/components/GiftFriendPrompt";
 
 const FEATURES = [
   { n: "01", t: "Lost coins", d: "Unclaimed CAKE farm rewards, PancakeSwap v3 fees, Venus XVS and tokens that landed without you buying them. Each claim comes ready to sign." },
@@ -25,6 +26,7 @@ export default function Home() {
           <div className="row">
             <Link href="/scan" className="btn">Scan my wallet</Link>
             <Link href="/scan?demo=1" className="btn ghost">See a live demo scan</Link>
+            <Link href="/gift" className="btn ghost">Gift a friend&apos;s .ai</Link>
           </div>
           <p className="faint" style={{ fontSize: 13.5, marginTop: 14 }}>Needs an Agent ID (.ai) to take actions. Reading is free and read-only.</p>
         </div>
@@ -49,6 +51,8 @@ export default function Home() {
           </div>
         ))}
       </section>
+
+      <GiftFriendPrompt />
 
       <section className="card" style={{ marginBottom: 20 }}>
         <div className="eyebrow">House rules</div>

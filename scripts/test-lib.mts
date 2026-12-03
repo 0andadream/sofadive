@@ -7,6 +7,11 @@ import { scoreApproval, parseAgentApprovals } from "../src/lib/scan/approvals";
 import { parseAgentHistory } from "../src/lib/scan/mirror";
 import { packMirror, unpackMirror } from "../src/lib/mirrorShare";
 import { bawAgentPrompt } from "../src/lib/txs";
+import { buildGiftCalls, buildGiftFriendPrompt, giftPromptProblem, GIFTBOX } from "../src/lib/giftPrompt";
+import { USDT } from "../src/lib/addresses";
+import { decodeFunctionData, zeroAddress } from "viem";
+import { erc20Abi } from "../src/lib/abis";
+import { giftsAbi } from "../src/lib/gifts";
 
 let n = 0;
 const t = async (name: string, fn: () => unknown) => { await fn(); n++; console.log("ok", name); };
@@ -67,4 +72,48 @@ await t("agent prompt demands per-step confirm", () => {
   assert.match(p, /Never batch/);
 });
 
+
+await t("gift friend prompt encodes giftToHandle and exact USDT approve", () => {
+  assert.equal(giftPromptProblem({ toHandle: "Alice.AI", token: "USDT", amount: "1" }), "");
+  assert.ok(giftPromptProblem({ toHandle: "", token: "USDT", amount: "1" }));
+  const c = buildGiftCalls({ toHandle: "Alice.AI", token: "USDT", amount: "1", message: "gm" });
+  assert.equal(c.handle, "alice");
+  assert.equal(c.units, 10n ** 18n);
+  assert.equal(c.giftValue, 0n);
+  assert.equal(c.tokenAddress, USDT);
+  const ap = decodeFunctionData({ abi: erc20Abi, data: c.approveData! });
+  assert.equal(ap.functionName, "approve");
+  assert.equal((ap.args as readonly unknown[])[0], GIFTBOX);
+  assert.equal((ap.args as readonly unknown[])[1], 10n ** 18n);
+  const g = decodeFunctionData({ abi: giftsAbi, data: c.giftData });
+  assert.equal(g.functionName, "giftToHandle");
+  const [toHandle, token, amount, ttl, message] = g.args as readonly unknown[];
+  assert.equal(toHandle, "alice");
+  assert.equal(token, USDT);
+  assert.equal(amount, 10n ** 18n);
+  assert.equal(ttl, 30n * 86400n);
+  assert.equal(message, "gm");
+  const bnb = buildGiftCalls({ toHandle: "matt1263", token: "BNB", amount: "0.01" });
+  assert.equal(bnb.giftValue, parseUnitsSafe("0.01"));
+  assert.equal(bnb.tokenAddress, zeroAddress);
+  assert.ok(!bnb.approveData);
+  const p = buildGiftFriendPrompt({ toHandle: "alice.ai", token: "USDT", amount: "1", message: "gm" });
+  assert.match(p, /giftToHandle/);
+  assert.match(p, /never asks for a seed phrase/i);
+  assert.match(p, /confirm/);
+  assert.match(p, /do not set an unlimited approval/);
+  assert.match(p, new RegExp(GIFTBOX, "i"));
+  assert.match(p, /\/gift\//);
+  assert.match(p, /baw contract-call preview --binanceChainId 56/);
+  assert.match(p, new RegExp(c.approveData!));
+  assert.match(p, new RegExp(c.giftData));
+  assert.match(p, /\/api\/handle\/alice/);
+});
+
+function parseUnitsSafe(s: string) {
+  const [w, f = ""] = s.split(".");
+  return BigInt(w) * 10n ** 18n + BigInt((f + "0".repeat(18)).slice(0, 18));
+}
+
 console.log(`${n} passed`);
+

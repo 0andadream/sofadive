@@ -9,7 +9,7 @@ Live site: [https://sofadive.up.railway.app](https://sofadive.up.railway.app)
 - `/` is the landing page.
 - `/scan` connects your wallet and runs the scan. `/scan?demo=1` is a read-only scan of the builder's own wallet, `matt1263.ai`.
 - `/deploy` is the one-time GiftBox contract deploy, from the deployer's own wallet.
-- `/gift/<id>` and `/l/<id>#k=…` are the claim pages for a gift to an Agent ID and for a claim link.
+- `/gift` is a copy-paste prompt for a Binance Agentic Wallet: fill in a friend's `.ai` name, token and amount, copy, and the agent gifts through GiftBox. `/gift/<id>` and `/l/<id>#k=…` are the claim pages.
 - `/m/<card>` is a shared Trade Mirror card.
 
 Built for the Binance Wallet × BNB Chain **Agent ID Hackathon** (submissions close 2026-12-09 08:00 UTC, 09:00 WAT). Track: Innovation. The Agent ID is the login, the gate on every action, the name on every gift, and the identity on every receipt.
