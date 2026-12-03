@@ -1,0 +1,43 @@
+{
+  "name": "sofadive",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test:contracts": "cd contracts && forge test",
+    "test:fork": "cd contracts && forge test --match-contract Fork -vv",
+    "build:bytecode": "cd contracts && forge build && python3 ../scripts/export-bytecode.py",
+    "test:lib": "tsx scripts/test-lib.mts",
+    "shots": "node scripts/shots.mjs",
+    "scan": "tsx scripts/scan-cli.mts"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "viem": "^2.58.8",
+    "wagmi": "^3.7.12"
+  },
+  "devDependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.0",
+    "@fontsource/instrument-sans": "^5.3.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "playwright-core": "^1.65.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
